@@ -65,9 +65,12 @@ def load_or_create_dataset(path: Path | str = DATASET_PATH) -> pd.DataFrame:
     path = Path(path)
     if not path.exists():
         return generate_sample_dataset(path)
-    df = pd.read_csv(path)
+    df = pd.read_csv(path, parse_dates=['date'])
     if "crop" not in df.columns or "price" not in df.columns:
         raise ValueError("Dataset must contain crop and price columns.")
+    # ensure date column is datetime
+    if not pd.api.types.is_datetime64_any_dtype(df['date']):
+        df['date'] = pd.to_datetime(df['date'], errors='coerce')
     return df
 
 
