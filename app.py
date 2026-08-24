@@ -26,6 +26,14 @@ def main() -> None:
     st.caption("A 1D CNN forecasting dashboard inspired by the crop price forecasting paper.")
 
     dataset = get_dataset()
+    # Ensure `date` column is datetime (robust against CSVs that contain strings)
+    if "date" in dataset.columns:
+        dataset["date"] = pd.to_datetime(dataset["date"], errors="coerce")
+        if dataset["date"].isna().any():
+            st.warning("Some date values could not be parsed and are set to NaT.")
+    else:
+        st.error("Dataset is missing required 'date' column.")
+
     crops = list_available_crops(DATASET_PATH)
     crop = st.sidebar.selectbox("Select Crop", crops)
 
@@ -48,13 +56,23 @@ def main() -> None:
     if st.button("Generate Forecast"):
         with st.spinner("Generating the forecast..."):
             forecast = forecast_crop(crop, steps=steps)
-        forecast_df = pd.DataFrame({
-            "Month": pd.date_range(start=crop_df["date"].iloc[-1] + pd.DateOffset(months=1), periods=steps, freq="MS"),
-            "Forecasted Price": forecast,
-        })
-        st.subheader("Forecasted Price")
-        st.line_chart(forecast_df.set_index("Month")["Forecasted Price"])
-        st.dataframe(forecast_df, use_container_width=True)
+        # Determine a safe last date to build the forecast index
+        try:
+            last_date_candidates = crop_df["date"].dropna()
+            if last_date_candidates.empty:
+                st.error("No valid dates available for this crop to generate forecast dates.")
+            else:
+                last_date = pd.to_datetime(last_date_candidates.iloc[-1])
+                forecast_index = pd.date_range(start=last_date + pd.DateOffset(months=1), periods=steps, freq="MS")
+                forecast_df = pd.DataFrame({
+                    "Month": forecast_index,
+                    "Forecasted Price": forecast,
+                })
+                st.subheader("Forecasted Price")
+                st.line_chart(forecast_df.set_index("Month")["Forecasted Price"])
+                st.dataframe(forecast_df, use_container_width=True)
+        except Exception as e:
+            st.error(f"Failed to generate forecast date index: {e}")
 
     metrics_file = ARTIFACTS_DIR / f"{crop}_scalers.json"
     if metrics_file.exists():
