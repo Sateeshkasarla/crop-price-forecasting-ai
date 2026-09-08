@@ -1,0 +1,1 @@
+state,district,market,commodity,variety,grade,arrival_date,min_price,max_price,modal_price,year,month,day,day_of_week,week_of_year,quarter,is_month_start,is_month_end,season,lag_1,lag_7,lag_30,rolling_mean_7,rolling_std_7,rolling_max_7,rolling_min_7,price_range,price_difference,price_ratio,price_change

@@ -1,5 +1,6 @@
 # Virtual Environment
 venv/
+.venv/
 
 # Python
 __pycache__/
@@ -19,6 +20,10 @@ __pycache__/
 *.keras
 *.pkl
 *.joblib
+
+# Runtime artifacts required by the CNN app
+!models/paper_cnn_crop_price.keras
+!models/paper_cnn_preprocessing.joblib
 
 # OS
 .DS_Store

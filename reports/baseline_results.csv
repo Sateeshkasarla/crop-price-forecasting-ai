@@ -1,0 +1,4 @@
+Model,MAE,RMSE,MAPE,R² Score
+Random Forest,90.2169,324.739,2.57,0.9937
+Decision Tree,107.4564,360.3536,2.99,0.9922
+Linear Regression,132.5564,767.9638,12.18,0.9646
